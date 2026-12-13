@@ -1,0 +1,31 @@
+WILDCARD - mod FORGE cho Minecraft Java 1.20.1 (Forge 47.4.x, Java 17)
+
+=== TẠO FILE .jar (GitHub) ===
+1. Tạo repository MỚI, tải TOÀN BỘ nội dung thư mục này lên (gồm cả .github), Commit.
+2. Tab Actions, đợi dấu tích xanh, tải "Wildcard-forge-1.20.1" ở mục Artifacts, giải nén lấy wildcard-3.1.0.jar.
+   Nếu báo đỏ: sao chép các dòng lỗi (có chữ error) gửi lại để sửa.
+
+=== CÀI ===
+1. Cài Forge 1.20.1 (files.minecraftforge.net, chọn 1.20.1), chạy profile Forge, dùng Java 17.
+2. Bỏ wildcard-3.1.0.jar vào thư mục mods. KHÔNG cần Fabric API.
+3. Chơi chung: MỌI người đều cài Forge 1.20.1 và cùng file wildcard-3.1.0.jar.
+
+=== LỆNH ===
+/wc (xem thời gian / mở bảng vote), /wc list
+Cần cheats: /wc now, /wc reset, /wc give <id>, /wc event <1-20> (0 để dừng)
+
+Cấu hình: config/wildcard.properties. Dữ liệu thế giới: wildcard-team.json.
+
+=== KHÁC BẢN 1.21.1 ===
+- Không có thuộc tính kích thước trong 1.20.1, nên: sự kiện 6 thành "Tốc độ ánh sáng", sự kiện 7 thành
+  "Quái tăng tốc", sự kiện 18 thành "Gió lốc"; thẻ Hóa khổng lồ không đổi kích thước (cộng máu, sát thương, chống hất lùi);
+  Boss chớp nhoáng không to hơn zombie thường.
+
+=== MỞ BẰNG INTELLIJ IDEA ===
+1. Giải nén zip. IntelliJ: File > Open > chọn thư mục có build.gradle > Open as Project > Trust Project.
+2. File > Settings > Build, Execution, Deployment > Build Tools > Gradle: đặt "Gradle JVM" = JDK 17.
+   File > Project Structure > Project: SDK = 17.
+3. Đợi Gradle sync xong (lần đầu vài phút). Nếu có thông báo "Load Gradle Project" thì bấm.
+4. Xem lỗi: Build > Rebuild Project, lỗi hiện ở cửa sổ Build phía dưới (hoặc View > Tool Windows > Problems).
+5. Chạy thử game: panel Gradle bên phải > Tasks > forgegradle runs > runClient.
+6. Tạo file jar: Gradle > Tasks > build > build. File nằm trong build/libs.
