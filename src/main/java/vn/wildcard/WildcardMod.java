@@ -290,7 +290,7 @@ public final class WildcardMod {
                     .then(Commands.literal("now").requires(s -> s.hasPermission(2))
                             .executes(c -> command(c, "now")))
                     .then(Commands.literal("event").requires(s -> s.hasPermission(2))
-                            .then(Commands.argument("number", IntegerArgumentType.integer(0, 20))
+                            .then(Commands.argument("number", IntegerArgumentType.integer(0, 30))
                                     .executes(c -> {
                                         Events.force(c.getSource().getServer(),
                                                 IntegerArgumentType.getInteger(c, "number"));
@@ -304,6 +304,20 @@ public final class WildcardMod {
                     .then(Commands.literal("reset").requires(s -> s.hasPermission(2))
                             .executes(c -> command(c, "reset"))));
         }
+    }
+
+    // ---------- Thẻ tạm thời (sự kiện Quà thần linh) ----------
+
+    static boolean useful(Effect e) { return Roller.useful(e, team.owned); }
+
+    static void addTemp(MinecraftServer server, List<Effect> effects) {
+        team.owned.addAll(effects);
+        applyAll(server);
+    }
+
+    static void removeTemp(MinecraftServer server, List<Effect> effects) {
+        for (Effect e : effects) team.owned.remove(e);
+        applyAll(server);
     }
 
     // ---------- Dữ liệu ----------

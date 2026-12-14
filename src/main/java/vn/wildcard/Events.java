@@ -38,7 +38,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.*;
 
-/** 20 sự kiện điên rồ: cứ 5 phút bốc ngẫu nhiên một sự kiện. */
+/** 30 sự kiện điên rồ: cứ 5 phút bốc ngẫu nhiên một sự kiện. */
 public final class Events {
     // Cờ dùng chung cho cả server và client (mixin đọc)
     public static volatile boolean invert;
@@ -49,7 +49,9 @@ public final class Events {
             "ĐẢO NGƯỢC ĐIỀU KHIỂN", "MƯA THIÊN THẠCH LỬA", "MƯA SÉT", "TRỌNG LỰC MẶT TRĂNG", "BÃO NHẢY",
             "TỐC ĐỘ ÁNH SÁNG", "QUÁI TĂNG TỐC", "HOÁN ĐỔI HỖN LOẠN", "BÃO TUYẾT", "ĐÊM ĐỔ BỘ",
             "KẺ BỊ TRUY NÃ", "CHUNG MỘT TRÁI TIM", "TIỆC THUỐC HỖN LOẠN", "ĐỔI ĐỒ LUNG TUNG", "ẢO GIÁC",
-            "BOSS CHỚP NHOÁNG", "TIỆC BUFFET TRÊN TRỜI", "GIÓ LỐC", "MƯA KINH NGHIỆM", "KÍNH VỠ"};
+            "BOSS CHỚP NHOÁNG", "TIỆC BUFFET TRÊN TRỜI", "GIÓ LỐC", "MƯA KINH NGHIỆM", "KÍNH VỠ",
+            "ĐÈN ĐỎ, ĐÈN XANH", "BOM KHOAI TÂY NÓNG", "HOÁN ĐỔI HÀNH TRANG", "CHẠY ĐUA KHO BÁU",
+            "LÀN SÓNG XÁC SỐNG", "THI DIỆT QUÁI", "TRÁO MÁU", "GIÁP GIẤY", "HƯU CHIẾN", "QUÀ THẦN LINH"};
     private static final String[] DESCS = {
             "Đi trái thành phải, tiến thành lùi!", "Cầu lửa rơi từ trời, chạy đi!", "Sét đánh ngẫu nhiên quanh bạn!",
             "Nhảy cực cao, rơi chậm như lông vũ", "Cả nhóm bị tung lên trời!", "Cả nhóm chạy nhanh gấp đôi!",
@@ -57,8 +59,14 @@ public final class Events {
             "Trời tối sập, zombie tí hon siêu tốc ập tới", "Một người bị cả bầy quái truy đuổi!",
             "Máu của mọi người được chia đều", "Mỗi vài giây một hiệu ứng thuốc ngẫu nhiên", "Thanh vật phẩm bị xáo trộn!",
             "Bạn nghe thấy gì đó phía sau...", "Hạ nó để nhận chiến lợi phẩm khổng lồ!", "Đồ ăn rơi từ trời!",
-            "Gió thổi mạnh, đẩy cả nhóm đi!", "Cục kinh nghiệm rơi như mưa!", "Mọi sát thương của người chơi gấp đôi!"};
-    private static final int[] SECONDS = {30, 30, 30, 60, 5, 45, 60, 60, 45, 90, 60, 60, 60, 45, 60, 240, 30, 30, 20, 60};
+            "Gió thổi mạnh, đẩy cả nhóm đi!", "Cục kinh nghiệm rơi như mưa!", "Mọi sát thương của người chơi gấp đôi!",
+            "Đèn đỏ phải đứng yên, ai cử động bị mất máu", "Chuyền bom bằng cách đánh người khác, hết giờ là nổ",
+            "Cứ 15 giây cả nhóm đổi trọn bộ đồ cho nhau", "Rương kho báu xuất hiện ở xa, ai tới trước nhận hết",
+            "Zombie và skeleton giáp kim cương ập tới!", "Ai hạ nhiều quái nhất thắng phần thưởng",
+            "Máu của mọi người bị tráo cho nhau", "Giáp mất tác dụng, gần như không còn phòng thủ",
+            "Quái vật ngừng tấn công, tranh thủ xây dựng", "Cả nhóm nhận 3 thẻ tạm thời, không có bất lợi"};
+    private static final int[] SECONDS = {30, 30, 30, 60, 5, 45, 60, 60, 45, 90, 60, 60, 60, 45, 60, 240, 30, 30, 20, 60,
+            60, 90, 45, 120, 60, 90, 5, 60, 45, 60};
     private static final Random RANDOM = new Random();
 
     private static int active = -1, left, nextIn = -1, last = -1;
@@ -71,12 +79,18 @@ public final class Events {
 
     public static boolean glass() { return active == 19; }
 
+    static int active() { return active; }
+
+    /** Rút ngắn sự kiện đang chạy: sẽ kết thúc ở giây kế tiếp. */
+    static void shorten() { left = 1; }
+
     static double damageFactor(LivingEntity victim, net.minecraft.world.entity.Entity attacker) {
         return glass() && (victim instanceof ServerPlayer || attacker instanceof ServerPlayer) ? 2 : 1;
     }
 
     static void register() {
         MinecraftForge.EVENT_BUS.addListener(Events::onDeath);
+        MoreEvents.register();
     }
 
     private static void onDeath(LivingDeathEvent event) {
@@ -108,9 +122,15 @@ public final class Events {
         }
         if (--nextIn <= 0) {
             nextIn = (int) Storage.number("event-seconds", 300);
-            int id;
-            do id = RANDOM.nextInt(NAMES.length); while (id == last);
-            start(server, id);
+            int id = -1;
+            for (int attempt = 0; attempt < 100; attempt++) {
+                int candidate = RANDOM.nextInt(NAMES.length);
+                if (candidate != last && !MoreEvents.disabled(candidate)) {
+                    id = candidate;
+                    break;
+                }
+            }
+            if (id >= 0) start(server, id);
         }
     }
 
@@ -157,6 +177,10 @@ public final class Events {
             p.playNotifySound(SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 0.6f, 1.4f);
         }
         List<ServerPlayer> alive = ps.stream().filter(ServerPlayer::isAlive).toList();
+        if (id >= 20) {
+            MoreEvents.start(server, id, alive);
+            return;
+        }
         switch (id) {
             case 0 -> { invert = true; syncFlags(server); }
             case 4 -> {
@@ -196,6 +220,7 @@ public final class Events {
         if (active < 0) return;
         int id = active;
         active = -1;
+        if (id >= 20) MoreEvents.end(server, id);
         switch (id) {
             case 0 -> { invert = false; syncFlags(server); }
             case 5 -> {
@@ -235,6 +260,10 @@ public final class Events {
     // ---------- Mỗi tick ----------
 
     private static void perTick(List<ServerPlayer> ps) {
+        if (active >= 20) {
+            MoreEvents.tick(active, ps);
+            return;
+        }
         switch (active) {
             case 1 -> {
                 if (ticks % 10 == 0) for (ServerPlayer p : ps) meteor(p);
@@ -275,6 +304,10 @@ public final class Events {
 
     private static void perSecond(MinecraftServer server, List<ServerPlayer> ps) {
         int elapsed = SECONDS[active] - left;
+        if (active >= 20) {
+            MoreEvents.second(server, active, ps, elapsed);
+            return;
+        }
         switch (active) {
             case 3 -> {
                 for (ServerPlayer p : ps) {
