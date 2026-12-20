@@ -90,7 +90,7 @@ public final class Catalog {
         debuff("piglin", "Piglin hung dữ", "Piglin gây thêm 40% sát thương", 9, PIGLIN_TAKEN, 0.40, false);
         debuff("flammable", "Dễ cháy", "+40% sát thương lửa", 12, FIRE_TAKEN, 0.40, false);
         debuff("slowdig", "Tay mỏi", "-15% tốc độ đào", 11, MINING, -0.15, false);
-        debuff("insomnia", "Mất ngủ", "Không thể ngủ trên giường", 12, NO_SLEEP, 1, true);
+        debuff("insomnia", "Mất ngủ", "Không ngủ được, nhưng vẫn lưu được điểm hồi sinh", 12, NO_SLEEP, 1, true);
         debuff("lantern", "Đèn lồng sống", "Cơ thể luôn phát sáng", 7, GLOW, 1, true);
         debuff("slow", "Chậm chạp", "-8% tốc độ chạy", 14, SPEED, -0.08, false);
         debuff("target", "Bia tập bắn", "+30% sát thương tầm xa nhận vào", 15, RANGED_TAKEN, 0.30, false);

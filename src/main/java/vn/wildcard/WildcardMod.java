@@ -269,7 +269,9 @@ public final class WildcardMod {
 
     private static void onSleep(PlayerSleepInBedEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || !has(Stat.NO_SLEEP)) return;
-        p.displayClientMessage(text("Bạn bị mất ngủ...", ChatFormatting.RED), true);
+        // Vẫn lưu điểm hồi sinh như khi bấm vào giường bình thường (sự kiện này chạy trước bước lưu của game)
+        event.getOptionalPos().ifPresent(pos -> p.setRespawnPosition(p.level().dimension(), pos, p.getYRot(), false, true));
+        p.displayClientMessage(text("Bạn bị mất ngủ, không ngủ được!", ChatFormatting.RED), true);
         event.setResult(Player.BedSleepingProblem.OTHER_PROBLEM);
     }
 
